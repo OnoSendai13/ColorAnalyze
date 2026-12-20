@@ -57,6 +57,9 @@ docs/
 scripts/
   build-android.cmd             # build Gradle (APK / AAB) avec detection JDK/SDK
   open-android-studio.cmd       # ouverture du projet dans Android Studio
+  setup-release-signing.cmd     # cle d'upload Play -> android/app + gradle.properties
+plugins/
+  withAndroidReleaseSigning.js  # config plugin : signingConfig release au prebuild
 components/
   OnboardingCarousel.js         # carrousel de visite guidee (5 slides SVG)
   LegalScreen.js                # mentions legales, confidentialite, contact, credits
@@ -87,14 +90,31 @@ npm run ios      # necessite macOS
 
 L'application est prete pour une soumission Google Play et Apple App Store :
 
-- **Politique de confidentialite** integree (ecran « A propos »)
-- **Conditions d'utilisation** integrees
+- **Politique de confidentialite** integree (ecran « A propos ») + version en
+  ligne publique : <https://onosendai13.github.io/ColorAnalyze/privacy>
+- **Conditions d'utilisation** integrees (+ en ligne : `/terms`)
 - **Pas de collecte de donnees** — Data Safety form simplifiee
 - **Pas de publicite, pas d'achat integre**
 - **Convient a tous les ages** (pas de contenu inapproprie)
-- **Contact e-mail** accessible depuis l'app
+- **Contact e-mail** accessible depuis l'app (neuro.bdr@gmail.com)
+- **Noter l'application** + **Signaler un bug** (mail pre-rempli) dans « A propos »
+- **Effacement des donnees locales** en un bouton
 - **Onboarding** conforme aux guidelines (valeur ajoutee immediate, pas de mur de texte)
 - `NSPhotoLibraryUsageDescription` configure pour iOS
+- Android : `targetSdk` / `compileSdk` **36** (exigence Google Play du 31 aout 2026)
+
+### Build Android
+
+```bash
+npm run prebuild:android     # genere le projet natif depuis app.json
+npm run android:studio       # ouvre android/ dans Android Studio
+npm run android:debug        # APK de test
+npm run android:aab          # AAB pour Google Play
+```
+
+Chaine d'outils : JDK 17 (Temurin), SDK Android API 36 + build-tools 36.0.0,
+Gradle 9.3.1 (wrapper), Android Studio 2026.2.2.9.
+Details, signature et tableau de conformite : [docs/ANDROID_BUILD.md](docs/ANDROID_BUILD.md).
 
 ## Notes
 

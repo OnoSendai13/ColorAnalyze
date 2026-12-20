@@ -19,7 +19,7 @@ implicatifs Google Play respectés.
 | Android SDK Build-Tools | **36.0.0** | Installé |
 | Gradle | **9.3.1** (wrapper Gradle) | Téléchargé automatiquement par `gradlew` |
 | Android Gradle Plugin / Kotlin | pilotés par React Native 0.86 / Expo SDK 57 | — |
-| Android Studio | Dernière version | À installer (l'installation détectée était incomplète) |
+| Android Studio | 2026.2.2.9 | Installé : `C:\Program Files\Android\Android Studio2\` (JBR embarqué) |
 
 > Google Play exige **targetSdk 36 (Android 16)** pour toute nouvelle app ou
 > mise à jour depuis le 31 août 2026. API 37 (Android 17) ne sera exigée
@@ -55,8 +55,9 @@ créent `android/local.properties` si besoin.
 
 ```bash
 npm run android:debug    # APK de test (débogage, signature debug)
-npm run android:apk      # APK release signé avec la clé de debug (test local)
+npm run android:apk      # APK release signé avec la clé d'upload (test local)
 npm run android:aab      # AAB release (format exigé par Google Play)
+npm run android:signing  # copie la clé d'upload + écrit gradle.properties
 npm run android:clean    # nettoyage Gradle
 ```
 
@@ -79,29 +80,39 @@ npx eas-cli submit --platform android --profile production  # upload Play Consol
 
 ## 4. Signature de l'application
 
-Pour une publication Play, l'AAB doit être signé avec une **clé de
-publication** (upload key) :
+L'AAB doit être signé avec une **clé d'upload** (upload key). Elle a été
+générée et est conservée **hors du dépôt Git** :
 
-```bash
-keytool -genkeypair -v -keystore coloranalyze-upload.jks \
-  -alias coloranalyze -keyalg RSA -keysize 2048 -validity 10000
+```
+C:\Users\neuro\Documents\Hermes\ColorAnalyze\keys\
+├── coloranalyze-upload.jks   (RSA 2048, validité 10 000 jours, alias "coloranalyze")
+└── upload-credentials.properties
 ```
 
-- Keystore **hors dépôt** (`.gitignore` exclut `*.jks`).
-- Réperter la clé dans `android/gradle.properties` :
+> ⚠️ **Cette clé est irremplaçable.** Play App Signing génère sa propre clé
+> d'application, mais la clé d'upload doit rester disponible pour chaque
+> nouvelle version. Sauvegardez le dossier `keys\` (clé + mot de passe) sur un
+> support de sauvegarde. Sans elle, aucune republication n'est possible.
+
+Le plugin `plugins/withAndroidReleaseSigning.js` (déclaré dans `app.json`)
+injecte au prebuild une `signingConfigs.release` dans `android/app/build.gradle`
+et fait pointer le build type `release` dessus. Les identifiants sont lus dans
+`android/gradle.properties` :
 
 ```properties
 COLORANALYZE_UPLOAD_STORE_FILE=coloranalyze-upload.jks
 COLORANALYZE_UPLOAD_KEY_ALIAS=coloranalyze
-COLORANALYZE_UPLOAD_STORE_PASSWORD=...
-COLORANALYZE_UPLOAD_KEY_PASSWORD=...
+COLORANALYZE_UPLOAD_STORE_PASSWORD=…
+COLORANALYZE_UPLOAD_KEY_PASSWORD=…
 ```
 
-- L'upload de la clé sur Play Console (Play App Signing) se fait dans
-  *Play Console > Release > Setup > App integrity*.
+`npm run android:signing` copie la clé dans `android/app/` et écrit ces
+propriétés ; `scripts/build-android.cmd` appelle automatiquement cette étape
+avant chaque build. Sans clé, le bundle release est signé avec la **clé de
+debug** : il se construit, mais **Play Console le refuse à l'upload**.
 
-> Attention : Play App Signing génère sa propre clé d'application. En cas de
-> perte de la clé d'upload, la republication devient impossible.
+L'upload de la clé sur Play Console (Play App Signing) se fait dans
+*Play Console > Release > Setup > App integrity*.
 
 ---
 

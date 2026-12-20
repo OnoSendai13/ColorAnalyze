@@ -54,7 +54,8 @@
             "minSdkVersion": 24
           }
         }
-      ]
+      ],
+      "./plugins/withAndroidReleaseSigning"
     ],
     "extra": {
       "privacyPolicyUrl": "https://onosendai13.github.io/ColorAnalyze/privacy",

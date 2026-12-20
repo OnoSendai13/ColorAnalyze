@@ -57,7 +57,7 @@ docs/
 scripts/
   build-android.cmd             # build Gradle (APK / AAB) avec detection JDK/SDK
   open-android-studio.cmd       # ouverture du projet dans Android Studio
-  setup-release-signing.cmd     # cle d'upload Play -> android/app + gradle.properties
+  setup-release-signing.js      # cle d'upload Play -> android/app + gradle.properties
 plugins/
   withAndroidReleaseSigning.js  # config plugin : signingConfig release au prebuild
 components/

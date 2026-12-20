@@ -7,12 +7,16 @@ setlocal
 
 set ROOT=%~dp0..
 set ANDROID_DIR=%ROOT%\android
-REM Android Studio peut etre installe dans "Android Studio" ou "Android Studio2"
+REM Android Studio peut etre installe dans "Android Studio", "Android Studio1"
+REM ou "Android Studio2" selon les installations successives. On retient la
+REM premiere version complete (plugins + JBR presents).
 set STUDIO=
-if exist "C:\Program Files\Android\Android Studio2\bin\studio64.exe" (
-  set "STUDIO=C:\Program Files\Android\Android Studio2\bin\studio64.exe"
-) else if exist "C:\Program Files\Android\Android Studio\bin\studio64.exe" (
-  set "STUDIO=C:\Program Files\Android\Android Studio\bin\studio64.exe"
+for %%D in ("C:\Program Files\Android\Android Studio2" "C:\Program Files\Android\Android Studio1" "C:\Program Files\Android\Android Studio") do (
+  if not defined STUDIO (
+    if exist "%%~D\bin\studio64.exe" if exist "%%~D\jbr\bin\java.exe" if exist "%%~D\plugins" (
+      set "STUDIO=%%~D\bin\studio64.exe"
+    )
+  )
 )
 
 if not exist "%ANDROID_DIR%" (

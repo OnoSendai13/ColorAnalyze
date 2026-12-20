@@ -19,7 +19,7 @@ implicatifs Google Play respectés.
 | Android SDK Build-Tools | **36.0.0** | Installé |
 | Gradle | **9.3.1** (wrapper Gradle) | Téléchargé automatiquement par `gradlew` |
 | Android Gradle Plugin / Kotlin | pilotés par React Native 0.86 / Expo SDK 57 | — |
-| Android Studio | 2026.2.2.9 | Installé : `C:\Program Files\Android\Android Studio2\` (JBR embarqué) |
+| Android Studio | 2026.2.3 (build 2623.17261753) | Installé : `C:\Program Files\Android\Android Studio2\` (JBR embarqué) — les scripts détectent aussi `Android Studio1` et `Android Studio` |
 
 > Google Play exige **targetSdk 36 (Android 16)** pour toute nouvelle app ou
 > mise à jour depuis le 31 août 2026. API 37 (Android 17) ne sera exigée
@@ -57,7 +57,7 @@ créent `android/local.properties` si besoin.
 npm run android:debug    # APK de test (débogage, signature debug)
 npm run android:apk      # APK release signé avec la clé d'upload (test local)
 npm run android:aab      # AAB release (format exigé par Google Play)
-npm run android:signing  # copie la clé d'upload + écrit gradle.properties
+npm run android:signing  # node scripts/setup-release-signing.js (copie la clé + écrit gradle.properties)
 npm run android:clean    # nettoyage Gradle
 ```
 

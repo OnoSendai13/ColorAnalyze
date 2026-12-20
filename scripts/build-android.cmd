@@ -24,6 +24,8 @@ if "%JAVA_HOME%"=="" (
     set "JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot"
   ) else if exist "C:\Program Files\Android\Android Studio2\jbr\bin\java.exe" (
     set "JAVA_HOME=C:\Program Files\Android\Android Studio2\jbr"
+  ) else if exist "C:\Program Files\Android\Android Studio1\jbr\bin\java.exe" (
+    set "JAVA_HOME=C:\Program Files\Android\Android Studio1\jbr"
   ) else if exist "C:\Program Files\Android\Android Studio\jbr\bin\java.exe" (
     set "JAVA_HOME=C:\Program Files\Android\Android Studio\jbr"
   )
@@ -51,7 +53,8 @@ REM --- Signature de publication (cle d'upload Play) -------------------------
 REM La cle est dans C:\Users\neuro\Documents\Hermes\ColorAnalyze\keys
 REM (hors depot Git). Sans elle, le bundle release est signe avec la cle de
 REM debug : construit, mais refuse a l'upload sur Play Console.
-call "%~dp0setup-release-signing.cmd"
+call node "%~dp0setup-release-signing.js"
+if errorlevel 1 exit /b 1
 
 echo === ColorAnalyze - build %BUILD_TYPE% / %FORMAT% ===
 echo JAVA_HOME=%JAVA_HOME%

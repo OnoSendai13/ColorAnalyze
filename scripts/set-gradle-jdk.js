@@ -1,9 +1,16 @@
 // scripts/set-gradle-jdk.js
-// Force Gradle a utiliser un JDK 17 (Temurin) au lieu du JBR JDK 25 embarque
-// dans Android Studio 2026.2.3, qui fait echouer le Sync Project.
+// Configure le daemon Gradle pour utiliser un JDK 17.
 //
-// 1. android/gradle.properties      -> org.gradle.java.home
-// 2. android/gradle/gradle-daemon-jvm.properties -> toolchainVersion=17
+// Pourquoi : Android Studio 2026.2.3 embarque un JBR base sur JDK 25 et
+// ecrit android/gradle/gradle-daemon-jvm.properties avec
+// `toolchainVersion=25`. Sous JDK 25, la generation Prefab (C/C++ natif de
+// React Native) echoue et le Sync Project de l'IDE tombe sur :
+//   ":app debug:x86 failed to configure C/C++"
+//   WARNING: A restricted method in java.lang.System has been called
+//
+// On force donc `toolchainVersion=17`. Aucun JDK systeme n'est impose :
+// si aucun JDK 17 n'est installe, Gradle telecharge automatiquement le
+// sien dans ~/.gradle/jdks (URLs foojay deja presentes dans le fichier).
 
 const fs = require('fs');
 const path = require('path');
@@ -13,34 +20,38 @@ const ANDROID_DIR = path.join(ROOT, 'android');
 const propsPath = path.join(ANDROID_DIR, 'gradle.properties');
 const daemonProps = path.join(ANDROID_DIR, 'gradle', 'gradle-daemon-jvm.properties');
 
-const CANDIDATES = [
-  'C:\\Program Files\\Eclipse Adoptium\\jdk-17.0.21.10002-hotspot',
-  'C:\\Program Files\\Eclipse Adoptium\\jdk-17',
-];
-
-const jdk = CANDIDATES.find((p) => fs.existsSync(path.join(p, 'bin', 'java.exe')));
-if (!jdk) {
-  console.log('[INFO] JDK 17 (Temurin) introuvable - rien modifie.');
-  process.exit(0);
-}
 if (!fs.existsSync(ANDROID_DIR)) {
   console.log('[INFO] Dossier android absent - prebuild a relancer.');
   process.exit(0);
 }
 
-// 1. org.gradle.java.home
+// 1. Retirer org.gradle.java.home : le launcher peut rester le JBR de
+//    l'IDE, c'est le daemon qui doit etre en 17.
 if (fs.existsSync(propsPath)) {
   let s = fs.readFileSync(propsPath, 'utf8');
-  s = s.replace(/^org\.gradle\.java\.home=.*\n?/gm, '');
-  s = `${s.trimEnd()}\norg.gradle.java.home=${jdk.replace(/\\/g, '\\\\')}\n`;
-  fs.writeFileSync(propsPath, s, 'utf8');
-  console.log(`[OK] org.gradle.java.home = ${jdk}`);
+  if (/^org\.gradle\.java\.home=/m.test(s)) {
+    s = s.replace(/^org\.gradle\.java\.home=.*\n?/gm, '');
+    fs.writeFileSync(propsPath, s, 'utf8');
+    console.log('[OK] org.gradle.java.home retire (le daemon gere son propre JDK).');
+  }
 }
 
-// 2. toolchainVersion du daemon Gradle
+// 2. Forcer la version de toolchain du daemon a 17 et l'URL foojay vers un
+//    JDK 17 x64 Windows. L'URL generee par Android Studio (updateDaemonJvm)
+//    pointe vers un JDK 25, qui ne satisfait pas la specification du
+//    toolchain et fait echouer le provisioning automatique.
+const FOOJAY_JDK17_X64_WINDOWS =
+  'https\\://api.foojay.io/disco/v3.0/ids/cfc837d689e6ad2bd65c51776cd1a4e3/redirect';
+
 if (fs.existsSync(daemonProps)) {
   let s = fs.readFileSync(daemonProps, 'utf8');
   s = s.replace(/^toolchainVersion=.*$/m, 'toolchainVersion=17');
+  s = s.replace(
+    /^toolchainUrl\.WINDOWS\.X86_64=.*$/m,
+    `toolchainUrl.WINDOWS.X86_64=${FOOJAY_JDK17_X64_WINDOWS}`
+  );
   fs.writeFileSync(daemonProps, s, 'utf8');
-  console.log('[OK] toolchainVersion=17');
+  console.log('[OK] toolchainVersion=17 + URL foojay JDK 17');
+} else {
+  console.log('[INFO] gradle-daemon-jvm.properties absent - prebuild a relancer.');
 }

@@ -1,12 +1,21 @@
 // components/ImagePreview.js
 // Prévisualisation AVANT / APRÈS de la PHOTO re-teintée selon un mapping de couleurs.
+//
+// Deux implémentations :
+// - Web    : rendu sur un <canvas> (getImageData / putImageData).
+// - Natif  : chaîne PNG en data URI (voir lib/nativePreview.js), affichée
+//            par un <Image>. Les deux rendus sont visuellement équivalents :
+//            même algorithme de re-teinte (lib/imageRecolor.js), même échelle.
+//
+// Dans les deux cas, le traitement est 100 % local : aucun pixel n'est envoyé.
 
 import React, { useMemo, useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Platform, Image } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '../lib/theme';
 import { useLang } from '../lib/i18n';
 import { recolorRGBA, gradeRGBA } from '../lib/imageRecolor';
+import { renderNativePreview } from '../lib/nativePreview';
 
 const MAX_PREVIEW = 480;
 
@@ -24,6 +33,9 @@ export default function ImagePreview({ imageUri, mappings = [], grade = null, ti
   const [afterData, setAfterData] = useState(null);
   const dimsRef = useRef({ w: 0, h: 0 });
 
+  // Data URI (natif) — l'une des deux selon l'onglet actif.
+  const [nativeUris, setNativeUris] = useState(null);
+
   const isWeb = Platform.OS === 'web';
 
   // Identifiant du rendu : change dès que l'ambiance ou l'harmonie change.
@@ -34,6 +46,7 @@ export default function ImagePreview({ imageUri, mappings = [], grade = null, ti
 
   const gradeFn = grade ? grade.transform : null;
 
+  // --- Web : canvas -----------------------------------------------------
   useEffect(() => {
     if (!isWeb || !imageUri) return;
     if (!gradeFn && !mappings.length) return;
@@ -86,23 +99,35 @@ export default function ImagePreview({ imageUri, mappings = [], grade = null, ti
     if (data) ctx.putImageData(data, 0, 0);
   }, [isWeb, ready, view, sig, beforeData, afterData]);
 
+  // --- Natif : data URI PNG --------------------------------------------
+  useEffect(() => {
+    if (isWeb || !imageUri) return;
+    if (!gradeFn && !mappings.length) return;
+    let cancelled = false;
+    setReady(false);
+    setFailed(false);
+    setNativeUris(null);
+
+    renderNativePreview(imageUri, { mappings, grade })
+      .then((res) => {
+        if (cancelled) return;
+        setNativeUris(res);
+        setReady(true);
+      })
+      .catch((e) => {
+        console.warn('ImagePreview (natif):', e);
+        if (!cancelled) setFailed(true);
+      });
+
+    return () => { cancelled = true; };
+  }, [isWeb, imageUri, sig]);
+
   if (!imageUri) return null;
   if (!grade && !mappings.length) return null;
 
-  if (!isWeb) {
-    return (
-      <View style={styles.wrap}>
-        <View style={styles.titleRow}>
-          <Feather name="image" size={15} color={theme.textSecondary} />
-          <Text style={styles.title}>{displayTitle}</Text>
-        </View>
-        <View style={styles.fallback}>
-          <Feather name="monitor" size={18} color={theme.textMuted} />
-          <Text style={styles.fallbackTxt}>{t('previewFallback')}</Text>
-        </View>
-      </View>
-    );
-  }
+  const nativeSrc = nativeUris
+    ? (view === 'before' ? nativeUris.beforeUri : nativeUris.afterUri)
+    : null;
 
   return (
     <View style={styles.wrap}>
@@ -139,7 +164,7 @@ export default function ImagePreview({ imageUri, mappings = [], grade = null, ti
           <Text style={styles.errTxt}>{t('previewError')}</Text>
         ) : !ready ? (
           <Text style={styles.loadingTxt}>{t('previewGenerate')}</Text>
-        ) : (
+        ) : isWeb ? (
           <canvas
             ref={canvasRef}
             style={{
@@ -152,6 +177,13 @@ export default function ImagePreview({ imageUri, mappings = [], grade = null, ti
               margin: '0 auto',
               objectFit: 'contain',
             }}
+          />
+        ) : (
+          <Image
+            source={{ uri: nativeSrc }}
+            style={styles.nativeImg}
+            resizeMode="contain"
+            accessibilityLabel={view === 'before' ? t('previewBefore') : t('previewAfter')}
           />
         )}
       </View>
@@ -199,19 +231,13 @@ function makeStyles(t) {
       padding: 8,
       overflow: 'hidden',
     },
+    nativeImg: {
+      width: '100%',
+      height: 240,
+      borderRadius: 10,
+    },
     loadingTxt: { color: t.textSecondary, fontSize: 12, paddingVertical: 30 },
     errTxt: { color: t.danger, fontSize: 12, paddingVertical: 30 },
     caption: { marginTop: 10, fontSize: 11, color: t.textMuted, lineHeight: 16 },
-    fallback: {
-      flexDirection: 'row',
-      gap: 10,
-      alignItems: 'flex-start',
-      backgroundColor: t.surfaceMuted,
-      borderRadius: 12,
-      padding: 14,
-      borderWidth: 1,
-      borderColor: t.border,
-    },
-    fallbackTxt: { flex: 1, color: t.textSecondary, fontSize: 12, lineHeight: 17 },
   });
 }

@@ -2,7 +2,13 @@
 
 ## [Non publié]
 
-## [1.4.1] - 2026-12-20
+## [1.5.0] - 2026-12-20
+
+### Identite visuelle
+- Nouvelle icone d'application : roue chromatique RGB avec les 4 echantillons de palette au centre (remplace le placeholder Expo par defaut). Generee par `scripts/generate-icons.py`, ensemble complet livre (icone, adaptive foreground/background, monochrome, favicon, splash).
+
+### Previsualisation mobile
+- La previsualisation photo avant/apres fonctionne desormais sur Android et iOS (`lib/nativePreview.js` : pipeline PNG pur JS, sans canvas). Le message « disponible uniquement sur la version web » a ete supprime.
 
 ### Android - permissions et SDK
 - Retrait de `READ_MEDIA_IMAGES` : l'app utilise le Photo Picker systeme (`PickVisualMedia`), qui donne acces a la seule photo choisie sans permission. La permission n'etait demandee par aucun code et declenchait une declaration Play Console.

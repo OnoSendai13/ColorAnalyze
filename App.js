@@ -4,7 +4,6 @@
 
 import React, { useState, useCallback, useRef, useMemo, useEffect } from 'react';
 import {
-  SafeAreaView,
   ScrollView,
   View,
   Text,
@@ -17,6 +16,11 @@ import {
   LayoutAnimation,
   UIManager,
 } from 'react-native';
+// react-native-safe-area-context (et non le SafeAreaView de react-native) :
+// depuis Android 15 / API 35, edge-to-edge est force et le SafeAreaView de RN
+// ne tient pas compte des barres systeme -> l'UI deborde sous la barre de
+// notifications. safe-area-context interroge reellement les insets.
+import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as ImagePicker from 'expo-image-picker';
 import * as Clipboard from 'expo-clipboard';
@@ -776,11 +780,17 @@ function MainScreen({ onShowLegal }) {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <LanguageProvider>
-        <AppContent />
-      </LanguageProvider>
-    </ThemeProvider>
+    // SafeAreaProvider est OBLIGATOIRE a la racine : sans lui, SafeAreaView
+    // ne calcule aucun inset et l'UI deborde sous les barres systeme.
+    // Ne pas fournir initialWindowMetrics : la mesure native (via le systeme)
+    // est la seule source fiable des insets sous edge-to-edge.
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <LanguageProvider>
+          <AppContent />
+        </LanguageProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }
 

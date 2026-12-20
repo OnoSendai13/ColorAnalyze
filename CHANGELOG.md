@@ -2,6 +2,15 @@
 
 ## [Non publié]
 
+### Android - edge-to-edge (API obsoletes)
+- Suppression de `android:statusBarColor` et `android:navigationBarColor` de `styles.xml`. Ces attributs sont **obsoletes depuis Android 15** et c'est Expo SDK 57 lui-meme qui les ajoutait, via son plugin par defaut `AndroidConfig.SystemBars.withSystemBars`. Correction par `plugins/withEdgeToEdgeCompat.js`.
+- `SafeAreaView` remplace par celui de `react-native-safe-area-context`, avec `SafeAreaProvider` a la racine. Le `SafeAreaView` de react-native ignore les barres systeme sous edge-to-edge : l'interface debordait sous la barre de notifications.
+- `react-native-safe-area-context@5.7.0` ajoute (version compatible Expo SDK 57).
+
+### Documentation
+- `docs/TODO.md` : liste de travail vivante (avertissements Play, etapes de publication, hygiene du depot).
+- `docs/ANDROID_DEX_MEMORY.md` : diagnostic detaille des deux autres avertissements Play (optimisation DEX, utilisation de memoire) et du correctif edge-to-edge.
+
 ## [1.5.0] - 2026-12-20
 
 ### Identite visuelle

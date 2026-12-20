@@ -59,8 +59,10 @@
           }
         }
       ],
-      "./plugins/withGradleJdk17"
-    ],
+      "./plugins/withGradleJdk17",
+      "./plugins/withProguardRules",
+      "./plugins/withEdgeToEdgeCompat"
+      ],
     "extra": {
       "privacyPolicyUrl": "https://onosendai13.github.io/ColorAnalyze/privacy",
       "contactEmail": "neuro.bdr@gmail.com",

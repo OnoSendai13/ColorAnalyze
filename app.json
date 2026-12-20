@@ -55,7 +55,6 @@
           }
         }
       ],
-      "./plugins/withAndroidReleaseSigning",
       "./plugins/withGradleJdk17"
     ],
     "extra": {

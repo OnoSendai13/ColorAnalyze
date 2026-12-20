@@ -57,9 +57,7 @@ docs/
 scripts/
   build-android.cmd             # build Gradle (APK / AAB) avec detection JDK/SDK
   open-android-studio.cmd       # ouverture du projet dans Android Studio
-  setup-release-signing.js      # cle d'upload Play -> android/app + gradle.properties
 plugins/
-  withAndroidReleaseSigning.js  # config plugin : signingConfig release au prebuild
 components/
   OnboardingCarousel.js         # carrousel de visite guidee (5 slides SVG)
   LegalScreen.js                # mentions legales, confidentialite, contact, credits
@@ -112,7 +110,7 @@ npm run android:debug        # APK de test
 npm run android:aab          # AAB pour Google Play
 ```
 
-Chaine d'outils : JDK 17 (Temurin), SDK Android API 36 + build-tools 36.0.0,
+Chaine d'outils : JDK 17 auto-provisionne par Gradle (foojay), SDK Android API 36 + build-tools 36.0.0,
 Gradle 9.3.1 (wrapper), Android Studio 2026.2.2.9.
 Details, signature et tableau de conformite : [docs/ANDROID_BUILD.md](docs/ANDROID_BUILD.md).
 

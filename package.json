@@ -33,6 +33,7 @@
     "android:debug": "scripts/build-android.cmd debug apk",
     "android:studio": "scripts/open-android-studio.cmd",
     "android:signing": "node scripts/setup-release-signing.js",
+    "android:jdk17": "node scripts/set-gradle-jdk.js",
     "android:clean": "cd android && gradlew.bat clean",
     "android:uninstall": "cd android && gradlew.bat uninstallAll",
     "eas:build:android": "eas build --platform android --profile production",

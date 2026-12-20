@@ -55,7 +55,8 @@
           }
         }
       ],
-      "./plugins/withAndroidReleaseSigning"
+      "./plugins/withAndroidReleaseSigning",
+      "./plugins/withGradleJdk17"
     ],
     "extra": {
       "privacyPolicyUrl": "https://onosendai13.github.io/ColorAnalyze/privacy",

@@ -56,6 +56,11 @@ REM debug : construit, mais refuse a l'upload sur Play Console.
 call node "%~dp0setup-release-signing.js"
 if errorlevel 1 exit /b 1
 
+REM --- Forcer le JDK 17 pour Gradle ----------------------------------------
+REM Android Studio 2026.2.3 embarque un JBR JDK 25 qui casse la generation
+REM Prefab (C/C++ React Native) et fait echouer le Sync Project de l'IDE.
+call node "%~dp0set-gradle-jdk.js"
+
 echo === ColorAnalyze - build %BUILD_TYPE% / %FORMAT% ===
 echo JAVA_HOME=%JAVA_HOME%
 echo ANDROID_HOME=%ANDROID_HOME%

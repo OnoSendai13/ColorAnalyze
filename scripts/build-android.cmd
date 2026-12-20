@@ -50,7 +50,9 @@ if not exist "%ANDROID_DIR%\local.properties" (
 REM --- Forcer le JDK 17 pour Gradle ----------------------------------------
 REM Android Studio 2026.2.3 embarque un JBR JDK 25 qui casse la generation
 REM Prefab (C/C++ React Native) et fait echouer le Sync Project de l'IDE.
-call node "%~dp0set-gradle-jdk.js"
+REM ensure-daemon-jvm.js recree aussi gradle-daemon-jvm.properties s'il a
+REM disparu (typiquement apres un `expo prebuild --clean`).
+call node "%~dp0ensure-daemon-jvm.js"
 
 echo === ColorAnalyze - build %BUILD_TYPE% / %FORMAT% ===
 echo JAVA_HOME=%JAVA_HOME%

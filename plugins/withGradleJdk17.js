@@ -64,16 +64,29 @@ module.exports = function withGradleJdk17(config) {
       const androidRoot = cfg.modRequest.platformProjectRoot;
 
       // 1. gradle-daemon-jvm.properties : toolchainVersion=17 + URL foojay JDK 17
+      //    Ce fichier est cree par Android Studio au premier Sync, mais il
+      //    DISPARAIT apres un `expo prebuild --clean`. Sans lui, Gradle
+      //    retombe sur son launcher (JBR JDK 25) et le build C/C++ de React
+      //    Native echoue. On le recree donc s'il manque.
       const daemonProps = path.join(androidRoot, 'gradle', 'gradle-daemon-jvm.properties');
-      if (fs.existsSync(daemonProps)) {
-        let s = fs.readFileSync(daemonProps, 'utf8');
-        s = s.replace(/^toolchainVersion=.*$/m, 'toolchainVersion=17');
-        s = s.replace(
-          /^toolchainUrl\.WINDOWS\.X86_64=.*$/m,
-          `toolchainUrl.WINDOWS.X86_64=${FOOJAY_JDK17_X64_WINDOWS}`
-        );
-        fs.writeFileSync(daemonProps, s, 'utf8');
+      const daemonDir = path.dirname(daemonProps);
+      if (!fs.existsSync(daemonDir)) {
+        fs.mkdirSync(daemonDir, { recursive: true });
       }
+      let daemonLines = fs.existsSync(daemonProps)
+        ? fs.readFileSync(daemonProps, 'utf8').split(/\r?\n/).filter(Boolean)
+        : [];
+
+      const versionIdx = daemonLines.findIndex((l) => l.startsWith('toolchainVersion='));
+      if (versionIdx === -1) daemonLines.push('toolchainVersion=17');
+      else daemonLines[versionIdx] = 'toolchainVersion=17';
+
+      const urlIdx = daemonLines.findIndex((l) => l.startsWith('toolchainUrl.WINDOWS.X86_64='));
+      const expectedUrl = `toolchainUrl.WINDOWS.X86_64=${FOOJAY_JDK17_X64_WINDOWS}`;
+      if (urlIdx === -1) daemonLines.push(expectedUrl);
+      else daemonLines[urlIdx] = expectedUrl;
+
+      fs.writeFileSync(daemonProps, daemonLines.join('\n') + '\n', 'utf8');
 
       // 2. gradle.properties : retirer org.gradle.java.home (s'il existe)
       const props = path.join(androidRoot, 'gradle.properties');

@@ -119,12 +119,12 @@ export default function HarmonyPanel({
     <View style={styles.wrap}>
       <View style={styles.detectedCard}>
         <Text style={styles.detectedLabel}>{t('detectedScheme')}</Text>
-        <Text style={styles.detectedName}>{detected.label}</Text>
-        <Text style={styles.detectedDetail}>{detected.details}</Text>
+        <Text style={styles.detectedName}>{t(detected.labelKey)}</Text>
+        <Text style={styles.detectedDetail}>{t(detected.detailsKey)}</Text>
         <Text style={styles.confidence}>
-          {t('confidence')} : {Math.round(detected.score * 100)}% · {t('hueFamilies')} : {detected.hueGroups.length}
+          {t('confidence')} {Math.round(detected.score * 100)}% · {t('hueFamilies')} {detected.hueGroups.length}
           {detected.neutralRatio > 0.15
-            ? ` · ${t('neutrals')} : ${Math.round(detected.neutralRatio * 100)}%`
+            ? ` · ${t('neutrals')} ${Math.round(detected.neutralRatio * 100)}%`
             : ''}
         </Text>
       </View>
@@ -146,7 +146,7 @@ export default function HarmonyPanel({
               ]}
             >
               <Text style={[styles.schemeTxt, isActive && styles.schemeTxtActive]}>
-                {def.label}
+                {t(def.labelKey)}
                 {isDetected ? ' ✓' : ''}
               </Text>
             </Pressable>
@@ -156,11 +156,11 @@ export default function HarmonyPanel({
 
       {transform && (
         <View style={styles.transformCard}>
-          <Text style={styles.transformTitle}>{t('transformTo', { name: transform.label })}</Text>
+          <Text style={styles.transformTitle}>{t('transformTo', { name: t(transform.labelKey) })}</Text>
 
           <Text style={styles.disLabel}>{t('disruptionScore')}</Text>
           <AnimatedDisruptionBar value={transform.disruption} theme={theme} styles={styles} />
-          <Text style={styles.advice}>{transform.advice}</Text>
+          <Text style={styles.advice}>{t(transform.adviceKey)}</Text>
 
           {/* Explanation section */}
           <Pressable style={({ pressed }) => [styles.calcHeader, pressed && { opacity: 0.7 }]} onPress={toggleCalc}>
@@ -245,7 +245,7 @@ export default function HarmonyPanel({
         <ImagePreview
           imageUri={imageUri}
           mappings={previewMappings}
-          title={`${t('previewPhoto')} — ${transform.label}`}
+          title={`${t('previewPhoto')} — ${t(transform.labelKey)}`}
         />
       )}
 

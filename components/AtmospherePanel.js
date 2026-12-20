@@ -4,7 +4,7 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { ATMOSPHERES, applyAtmosphere } from '../lib/atmospheres';
+import { ATMOSPHERES, applyAtmosphere, gradeHsl } from '../lib/atmospheres';
 import { readableTextColor } from '../lib/colorConversions';
 import { useTheme } from '../lib/theme';
 import { useLang } from '../lib/i18n';
@@ -73,7 +73,7 @@ export default function AtmospherePanel({
                 size={15}
                 color={isActive ? theme.accentOnText : theme.textSecondary}
               />
-              <Text style={[styles.atmoTxt, isActive && styles.atmoTxtActive]}>{a.label}</Text>
+              <Text style={[styles.atmoTxt, isActive && styles.atmoTxtActive]}>{t(a.labelKey)}</Text>
             </Pressable>
           );
         })}
@@ -91,9 +91,9 @@ export default function AtmospherePanel({
         <>
           <View style={styles.blockLabelRow}>
             <Feather name={atmo.icon} size={14} color={theme.textSecondary} />
-            <Text style={[styles.blockLabel, { marginTop: 0, marginBottom: 0 }]}>{atmo.label}</Text>
+            <Text style={[styles.blockLabel, { marginTop: 0, marginBottom: 0 }]}>{t(atmo.labelKey)}</Text>
           </View>
-          <Text style={styles.atmoDesc}>{atmo.description}</Text>
+          <Text style={styles.atmoDesc}>{t(atmo.descKey)}</Text>
           <View style={styles.bar}>
             {preview.map((p, i) => (
               <View key={i} style={{ flex: p.percent, backgroundColor: p.newHex }} />
@@ -110,11 +110,11 @@ export default function AtmospherePanel({
             ))}
           </View>
 
-          {imageUri && (
+          {imageUri && atmo && (
             <ImagePreview
               imageUri={imageUri}
-              mappings={previewMappings}
-              title={`${t('previewPhoto')} — ${atmo.label}`}
+              grade={{ key: atmo.key, transform: (hsl) => gradeHsl(hsl, atmo) }}
+              title={`${t('previewPhoto')} — ${t(atmo.labelKey)}`}
             />
           )}
 

@@ -6,11 +6,11 @@ import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '../lib/theme';
 import { useLang } from '../lib/i18n';
-import { recolorRGBA } from '../lib/imageRecolor';
+import { recolorRGBA, gradeRGBA } from '../lib/imageRecolor';
 
 const MAX_PREVIEW = 480;
 
-export default function ImagePreview({ imageUri, mappings = [], title }) {
+export default function ImagePreview({ imageUri, mappings = [], grade = null, title }) {
   const { theme } = useTheme();
   const { t } = useLang();
   const styles = useMemo(() => makeStyles(theme), [theme]);
@@ -26,13 +26,17 @@ export default function ImagePreview({ imageUri, mappings = [], title }) {
 
   const isWeb = Platform.OS === 'web';
 
-  const sig = useMemo(
-    () => (mappings || []).map((m) => `${m.hexOrigine || ''}>${m.hexCible || ''}`).join('|'),
-    [mappings]
-  );
+  // Identifiant du rendu : change dès que l'ambiance ou l'harmonie change.
+  const sig = useMemo(() => {
+    if (grade) return `grade:${grade.key || grade.id || 'custom'}`;
+    return (mappings || []).map((m) => `${m.hexOrigine || ''}>${m.hexCible || ''}`).join('|');
+  }, [mappings, grade]);
+
+  const gradeFn = grade ? grade.transform : null;
 
   useEffect(() => {
-    if (!isWeb || !imageUri || !mappings.length) return;
+    if (!isWeb || !imageUri) return;
+    if (!gradeFn && !mappings.length) return;
     let cancelled = false;
     setReady(false);
     setFailed(false);
@@ -54,7 +58,9 @@ export default function ImagePreview({ imageUri, mappings = [], title }) {
         const octx = off.getContext('2d');
         octx.drawImage(img, 0, 0, width, height);
         const original = octx.getImageData(0, 0, width, height);
-        const recolored = recolorRGBA(original.data, mappings);
+        const recolored = gradeFn
+          ? gradeRGBA(original.data, gradeFn)
+          : recolorRGBA(original.data, mappings);
         setBeforeData(original);
         setAfterData(new ImageData(recolored, width, height));
         setReady(true);
@@ -80,7 +86,8 @@ export default function ImagePreview({ imageUri, mappings = [], title }) {
     if (data) ctx.putImageData(data, 0, 0);
   }, [isWeb, ready, view, sig, beforeData, afterData]);
 
-  if (!imageUri || !mappings.length) return null;
+  if (!imageUri) return null;
+  if (!grade && !mappings.length) return null;
 
   if (!isWeb) {
     return (

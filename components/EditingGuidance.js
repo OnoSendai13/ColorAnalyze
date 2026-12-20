@@ -44,7 +44,7 @@ export default function EditingGuidance({ transforms = [], context = 'harmony' }
   };
 
   const guidance = useMemo(
-    () => buildEditingGuidance(transforms, { context }),
+    () => buildEditingGuidance(transforms, { context, t }),
     [transforms, context]
   );
 
@@ -74,7 +74,7 @@ export default function EditingGuidance({ transforms = [], context = 'harmony' }
               size={13}
               color={theme.accentOnText}
             />
-            <Text style={styles.recoBadgeTxt}>{summary.recommendedGlobalLabel}</Text>
+            <Text style={styles.recoBadgeTxt}>{t(summary.recommendedGlobalLabelKey)}</Text>
           </View>
         </View>
 
@@ -121,7 +121,7 @@ export default function EditingGuidance({ transforms = [], context = 'harmony' }
 
               <View style={styles.colorMeta}>
                 <Text style={styles.bandName}>
-                  {pc.isNeutral ? t('neutralDesaturated') : t('colorBand', { name: pc.band.label })}
+                  {pc.isNeutral ? t('neutralDesaturated') : t('colorBand', { name: t(pc.band.labelKey) })}
                 </Text>
                 <View style={styles.recoInline}>
                   <Feather
@@ -129,7 +129,7 @@ export default function EditingGuidance({ transforms = [], context = 'harmony' }
                     size={11}
                     color={theme.accentSecondary}
                   />
-                  <Text style={styles.recoInlineTxt}>{pc.recommendedLabel}</Text>
+                  <Text style={styles.recoInlineTxt}>{t(pc.recommendedLabelKey)}</Text>
                 </View>
               </View>
             </View>
@@ -215,7 +215,7 @@ export default function EditingGuidance({ transforms = [], context = 'harmony' }
                   </View>
                 )}
               </View>
-              {s.tools ? <Text style={styles.swTools}>{s.tools}</Text> : null}
+              {s.toolsKey ? <Text style={styles.swTools}>{t(s.toolsKey)}</Text> : null}
             </View>
           ))}
           <Text style={styles.swFoot}>{t('softwareNote')}</Text>

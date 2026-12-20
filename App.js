@@ -244,7 +244,7 @@ function AnimatedBar({ percent, color, style, delay = 0 }) {
 // ---------------------------------------------------------------------------
 function AppContent() {
   const { theme } = useTheme();
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const styles = useMemo(() => makeStyles(theme), [theme]);
 
   // --- Onboarding & Legal screen state ---
@@ -284,7 +284,7 @@ function AppContent() {
 
 function MainScreen({ onShowLegal }) {
   const { theme } = useTheme();
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const styles = useMemo(() => makeStyles(theme), [theme]);
 
   const [imageUri, setImageUri] = useState(null);
@@ -385,7 +385,7 @@ function MainScreen({ onShowLegal }) {
   // --- Export handlers ---
   const handleCopyReport = useCallback(async () => {
     try {
-      const txt = buildReport({ colors, detected, harmonyKey: harmonySelected, atmosphereKey: atmoSelected });
+      const txt = buildReport({ colors, detected, harmonyKey: harmonySelected, atmosphereKey: atmoSelected, t, lang });
       await Clipboard.setStringAsync(txt);
       setCopied('report');
       setTimeout(() => setCopied(null), 2200);
@@ -428,7 +428,7 @@ function MainScreen({ onShowLegal }) {
 
   const handleExportJson = useCallback(async () => {
     await handleExportText({
-      content: buildJson({ colors, detected, harmonyKey: harmonySelected, atmosphereKey: atmoSelected }),
+      content: buildJson({ colors, detected, harmonyKey: harmonySelected, atmosphereKey: atmoSelected, t }),
       filename: 'coloranalyze-analysis.json', mimeType: 'application/json;charset=utf-8;',
       copiedKey: 'json', errorKey: 'errExportJson',
     });

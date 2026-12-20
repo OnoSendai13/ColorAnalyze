@@ -39,7 +39,7 @@ Interface bilingue **francais / anglais**, avec **theme clair et sombre**.
 App.js                          # Point d'entree, onboarding conditionnel, navigation
 lib/
   theme.js                      # theme clair/sombre, tokens, ThemeContext, ThemeToggle
-  i18n.js                       # LanguageProvider, useLang(), dictionnaires FR/EN (~170 cles)
+  i18n.js                       # LanguageProvider, useLang(), dictionnaires FR/EN (257 cles)
   onboarding.js                 # persistance AsyncStorage du flag premier lancement
   colorConversions.js           # RGB <-> HSL <-> HEX, distances de teinte
   colorAnalysis.js              # k-means, extraction des couleurs dominantes
@@ -49,7 +49,14 @@ lib/
   editingGuidance.js            # consignes TSL / Courbes / Color Grading + liste logiciels
   imagePixels.js                # lecture des pixels (canvas web / PNG natif)
   imageRecolor.js               # re-teintage de la photo (canvas web)
-  report.js                     # generation du rapport texte, JSON, CSV, CSS, SASS
+  report.js                     # generation du rapport texte, JSON, CSV, CSS, SASS (FR/EN)
+docs/
+  ANDROID_BUILD.md              # chaine de build Android + imperatifs Google Play
+  privacy/, privacy-en/         # politique de confidentialite (GitHub Pages)
+  terms/, terms-en/             # conditions d'utilisation
+scripts/
+  build-android.cmd             # build Gradle (APK / AAB) avec detection JDK/SDK
+  open-android-studio.cmd       # ouverture du projet dans Android Studio
 components/
   OnboardingCarousel.js         # carrousel de visite guidee (5 slides SVG)
   LegalScreen.js                # mentions legales, confidentialite, contact, credits

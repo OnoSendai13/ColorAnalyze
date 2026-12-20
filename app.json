@@ -20,15 +20,50 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "versionCode": 14,
+      "permissions": [
+        "READ_MEDIA_IMAGES",
+        "READ_EXTERNAL_STORAGE"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.READ_CALL_LOG",
+        "com.google.android.gms.permission.AD_ID"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": [],
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ColorAnalyze a besoin d acceder a vos photos pour analyser les couleurs. Aucune photo n est envoyee sur un serveur."
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "buildToolsVersion": "36.0.0",
+            "minSdkVersion": 24
+          }
+        }
+      ]
+    ],
     "extra": {
-      "privacyPolicyUrl": "https://coloranalyze.app/privacy",
-      "contactEmail": "contact@coloranalyze.app"
-    }
+      "privacyPolicyUrl": "https://onosendai13.github.io/ColorAnalyze/privacy",
+      "contactEmail": "neuro.bdr@gmail.com",
+      "developerName": "Laurent Suchet",
+      "sourceRepo": "https://github.com/OnoSendai13/ColorAnalyze",
+      "playStoreId": "com.coloranalyze.app"
+    },
+    "description": "Analyse chromatique 100% locale : palette, roue chromatique, harmonies et ambiances.",
+    "githubUrl": "https://github.com/OnoSendai13/ColorAnalyze"
   }
 }

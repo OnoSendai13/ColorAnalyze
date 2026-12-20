@@ -36,6 +36,8 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# generated native folders
+# generated native folders (Expo CNG : regeneres par `npm run prebuild:android`)
 /ios
 /android
+*.aab
+*.apk

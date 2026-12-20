@@ -1,6 +1,6 @@
 // components/ColorWheel.js
 // Roue chromatique en SVG. Place les couleurs extraites selon HUE (angle) et
-// saturation (rayon). Supporte plusieurs modèles : RGB, CMY, RYB.
+// saturation (rayon). Supporte les modèles RGB et CMY.
 // FIX: L'anneau de fond s'adapte désormais au mode sélectionné.
 
 import React, { useMemo, useState, useEffect, useRef } from 'react';
@@ -16,9 +16,7 @@ import { useLang } from '../lib/i18n';
  * affiché sur la roue selon le mode choisi.
  */
 function hueToWheelAngle(hue, mode) {
-  if (mode === 'RGB') return hue;
   if (mode === 'CMY') return (hue + 180) % 360;
-  if (mode === 'RYB') return rgbHueToRyb(hue);
   return hue;
 }
 
@@ -27,42 +25,8 @@ function hueToWheelAngle(hue, mode) {
  * C'est cette fonction qui manquait et qui causait le bug de l'anneau identique.
  */
 function wheelAngleToHue(angle, mode) {
-  if (mode === 'RGB') return angle;
   if (mode === 'CMY') return (angle - 180 + 360) % 360;
-  if (mode === 'RYB') return rybAngleToRgbHue(angle);
   return angle;
-}
-
-/** Table d'interpolation approximative RGB HUE -> RYB HUE (roue de l'artiste). */
-function rgbHueToRyb(hue) {
-  const map = [
-    [0, 0], [60, 35], [120, 60], [180, 120], [240, 240], [300, 300], [360, 360],
-  ];
-  for (let i = 0; i < map.length - 1; i++) {
-    const [h0, r0] = map[i];
-    const [h1, r1] = map[i + 1];
-    if (hue >= h0 && hue <= h1) {
-      const t = (hue - h0) / (h1 - h0);
-      return r0 + t * (r1 - r0);
-    }
-  }
-  return hue;
-}
-
-/** Table INVERSE : RYB angle -> RGB hue. */
-function rybAngleToRgbHue(rybAngle) {
-  const map = [
-    [0, 0], [35, 60], [60, 120], [120, 180], [240, 240], [300, 300], [360, 360],
-  ];
-  for (let i = 0; i < map.length - 1; i++) {
-    const [r0, h0] = map[i];
-    const [r1, h1] = map[i + 1];
-    if (rybAngle >= r0 && rybAngle <= r1) {
-      const t = (rybAngle - r0) / (r1 - r0);
-      return h0 + t * (h1 - h0);
-    }
-  }
-  return rybAngle;
 }
 
 /** Génère le chemin SVG d'un secteur (wedge). */
@@ -80,7 +44,7 @@ function wedgePath(cx, cy, rInner, rOuter, a0, a1) {
   return `M ${x0o} ${y0o} A ${rOuter} ${rOuter} 0 ${large} 1 ${x1o} ${y1o} L ${x1i} ${y1i} A ${rInner} ${rInner} 0 ${large} 0 ${x0i} ${y0i} Z`;
 }
 
-const MODES = ['RGB', 'CMY', 'RYB'];
+const MODES = ['RGB', 'CMY'];
 
 /** Primaries labels for each mode, with their angle on the wheel. */
 const PRIMARIES = {
@@ -93,11 +57,6 @@ const PRIMARIES = {
     { label: 'C', angle: 0 },
     { label: 'M', angle: 120 },
     { label: 'Y', angle: 240 },
-  ],
-  RYB: [
-    { label: 'R', angle: 0 },
-    { label: 'Y', angle: 120 },
-    { label: 'B', angle: 240 },
   ],
 };
 
@@ -171,7 +130,11 @@ export default function ColorWheel({ colors = [], mode = 'RGB', onModeChange }) 
         ))}
       </View>
 
-      <Svg width={size} height={size}>
+      <Svg
+        width={size + 36}
+        height={size + 36}
+        viewBox={'-18 -18 ' + (size + 36) + ' ' + (size + 36)}
+      >
         <G>{wedges}</G>
         <Circle cx={cx} cy={cy} r={rInner} fill={theme.surface} />
         {/* Axes */}
@@ -252,15 +215,9 @@ export default function ColorWheel({ colors = [], mode = 'RGB', onModeChange }) 
             </Text>
           </View>
           <View style={styles.explainItem}>
-            <View style={[styles.dot, { backgroundColor: theme.accentSecondary }]} />
-            <Text style={styles.explainP}>
-              <Text style={styles.explainBold}>CMY</Text> — {t('wheelCmyDesc')}
-            </Text>
-          </View>
-          <View style={styles.explainItem}>
             <View style={[styles.dot, { backgroundColor: theme.warning }]} />
             <Text style={styles.explainP}>
-              <Text style={styles.explainBold}>RYB</Text> — {t('wheelRybDesc')}
+              <Text style={styles.explainBold}>CMY</Text> — {t('wheelCmyDesc')}
             </Text>
           </View>
           <Text style={styles.explainP}>{t('wheelExplainConclusion')}</Text>

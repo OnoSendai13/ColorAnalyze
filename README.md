@@ -12,7 +12,7 @@ Interface bilingue **francais / anglais**, avec **theme clair et sombre**.
 - **Import d'image** — depuis la galerie ou une capture d'ecran (`expo-image-picker`), avec glisser-deposer sur le web. Dropzone animee (marching ants). Bandeau de confidentialite.
 - **Extraction des couleurs dominantes** — algorithme **k-means** en JS pur, avec choix automatique du nombre de couleurs (5 a 10) via une methode du coude simplifiee. Affiche les codes **HEX**, les valeurs **HSL** et le **pourcentage** de chaque couleur.
 - **Edition de la palette** — suppression, fusion ponderee de couleurs, reglage du nombre de teintes (5 -> 10) et reinitialisation. Les surfaces se renormalisent a 100 %.
-- **Roue chromatique (SVG)** — placement des couleurs selon la teinte (angle) et la saturation (rayon). Modes **RGB**, **CMY** et **RYB** avec anneau adapte a chaque modele, labels de primaires, et explication repliable.
+- **Roue chromatique (SVG)** — placement des couleurs selon la teinte (angle) et la saturation (rayon). Modes **RGB** et **CMY** avec anneau adapte a chaque modele, labels de primaires, et explication repliable.
 - **Detection du schema de couleurs** — Monochromatique, Analogique, Complementaire, Split-Complementaire, Triadique, Tetradique (carre), Double Split-Complementaire.
 - **Schemas alternatifs & score de disruption** — visualisation des decalages de teinte necessaires + **score de disruption** pondere (barre animee). Encart « Comment ce score est calcule ? » avec detail par couleur.
 - **Previsualisation photo avant/apres** — re-teintage en direct via `<canvas>` (web), apercu de repli sur mobile.
@@ -54,7 +54,7 @@ components/
   OnboardingCarousel.js         # carrousel de visite guidee (5 slides SVG)
   LegalScreen.js                # mentions legales, confidentialite, contact, credits
   LanguageMenu.js               # selecteur FR/EN segmented control
-  ColorWheel.js                 # roue chromatique SVG (RGB / CMY / RYB) + primaires
+  ColorWheel.js                 # roue chromatique SVG (RGB / CMY) + primaires
   ColorPalette.js               # palette extraite + edition (HEX + %)
   HarmonyPanel.js               # schema detecte + alternatives + score disruption
   ImagePreview.js               # previsualisation photo avant/apres

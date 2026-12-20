@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Modifications
+- Le mode RYB de la roue chromatique est retire : seuls RGB et CMY sont conserves (le modele RYB etait approximatif et ne correspondait pas a la roue affichee).
+- La previsualisation photo avant/apres de l'onglet Harmonies se met maintenant a jour quand on change d'harmonie (le rendu precedent etait conserve a l'ecran).
+
 ## [1.3.0] - 2026-09-22
 
 ### Ajouts

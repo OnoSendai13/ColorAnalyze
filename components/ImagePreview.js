@@ -20,8 +20,8 @@ export default function ImagePreview({ imageUri, mappings = [], title }) {
   const [failed, setFailed] = useState(false);
 
   const canvasRef = useRef(null);
-  const beforeDataRef = useRef(null);
-  const afterDataRef = useRef(null);
+  const [beforeData, setBeforeData] = useState(null);
+  const [afterData, setAfterData] = useState(null);
   const dimsRef = useRef({ w: 0, h: 0 });
 
   const isWeb = Platform.OS === 'web';
@@ -54,10 +54,9 @@ export default function ImagePreview({ imageUri, mappings = [], title }) {
         const octx = off.getContext('2d');
         octx.drawImage(img, 0, 0, width, height);
         const original = octx.getImageData(0, 0, width, height);
-        beforeDataRef.current = original;
-
         const recolored = recolorRGBA(original.data, mappings);
-        afterDataRef.current = new ImageData(recolored, width, height);
+        setBeforeData(original);
+        setAfterData(new ImageData(recolored, width, height));
         setReady(true);
       } catch (e) {
         console.warn('ImagePreview:', e);
@@ -77,9 +76,9 @@ export default function ImagePreview({ imageUri, mappings = [], title }) {
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext('2d');
-    const data = view === 'before' ? beforeDataRef.current : afterDataRef.current;
+    const data = view === 'before' ? beforeData : afterData;
     if (data) ctx.putImageData(data, 0, 0);
-  }, [isWeb, ready, view, sig]);
+  }, [isWeb, ready, view, sig, beforeData, afterData]);
 
   if (!imageUri || !mappings.length) return null;
 

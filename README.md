@@ -1,6 +1,6 @@
 # ColorAnalyze
 
-Version actuelle : **1.3.0** · [Changelog](CHANGELOG.md)
+Version actuelle : **1.4.0** · [Changelog](CHANGELOG.md)
 
 Application **Expo (iOS + Android + Web)** d'analyse chromatique a partir d'une image.
 Tout le traitement est realise **100 % cote client** — aucune donnee n'est envoyee a un serveur.

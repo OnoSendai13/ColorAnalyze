@@ -2,9 +2,36 @@
 
 ## [Non publié]
 
-### Modifications
+## [1.4.0] - 2026-12-20
+
+### Traduction — version anglaise complete
+- Tous les menus, sous-menus et libelles de l'application sont desormais integralement traduits en anglais.
+- Le dictionnaire i18n passe de 154 a 257 cles, strictement identiques en FR et EN (verifie par script).
+- `lib/editingGuidance.js` : reecrit pour ne produire que des cles + parametres (plus aucun texte en dur) ; la fonction de traduction est injectee par l'appelant.
+- `lib/colorHarmony.js` : `labelKey` / `detailsKey` / `adviceKey` pour les schemas, la detection et les conseils.
+- `lib/atmospheres.js` : `labelKey` / `descKey` pour les 10 ambiances.
+- `lib/report.js` : le rapport texte et l'export JSON sont integralement traduits (parametre `t` + `lang`).
+- `lib/theme.js` : libelle d'accessibilite du basculement clair/sombre traduit.
+- Composants concernes : `HarmonyPanel`, `AtmospherePanel`, `EditingGuidance`, `App.js`.
+- Micro-corrections de ponctuation propre a l'anglais (espaces avant les deux-points, suppression des guillemets francais, zones tonales).
+
+### Ambiances — refonte du rendu photo
+- Nouveau modele de grading parametrique dans `lib/atmospheres.js` : plus aucun plancher de saturation, rotations de teinte ponderees par la chroma, split toning continu par zone de luminosite, cast limite aux pixels quasi neutres.
+- Correction des franges magenta/cyan et du bruit chromatique dans le feuillage et le tartan.
+- Sepia : duotone brun (teinte et saturation imposees) au lieu d'un filtre orange partiel.
+- Pastel : contraste conserve (courbe matte) au lieu d'un voile laiteux ecrasant.
+- Neon : split toning cyan/magenta tres reduit, saturation et hautes lumieres calmees.
+- Mystere : passage d'un bi-ton magenta/cyan a un split toning continu bleu froid / ambre chaud, ombres ouvertes (suppression des aplats).
+- Hiver : cast bleu attenue, teintes chaudes conservees.
+- Rendu valide par captures a chaque iteration et analyse image (aucune frange chromatique parasite, aucun aplat, aucun ecretage, aucun noir bouche).
+
+### Harmonies
+- Alignement par rotation et assignation injective des familles de teintes : les harmonies ne donnaient plus toutes la meme palette sur une palette peu contrastee.
+
+### Suppressions et correctifs
 - Le mode RYB de la roue chromatique est retire : seuls RGB et CMY sont conserves (le modele RYB etait approximatif et ne correspondait pas a la roue affichee).
 - La previsualisation photo avant/apres de l'onglet Harmonies se met maintenant a jour quand on change d'harmonie (le rendu precedent etait conserve a l'ecran).
+- Libelle d'accessibilite du theme : l'import `useLang` manquant faisait echouer le chargement de l'application sur web (correctif applique).
 
 ## [1.3.0] - 2026-09-22
 

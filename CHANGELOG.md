@@ -2,6 +2,14 @@
 
 ## [Non publié]
 
+## [1.4.1] - 2026-12-20
+
+### Android - permissions et SDK
+- Retrait de `READ_MEDIA_IMAGES` : l'app utilise le Photo Picker systeme (`PickVisualMedia`), qui donne acces a la seule photo choisie sans permission. La permission n'etait demandee par aucun code et declenchait une declaration Play Console.
+- `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ/WRITE_EXTERNAL_STORAGE` et `CAMERA` explicitement bloquees dans `app.json` (`blockedPermissions`) pour qu'aucun SDK ne puisse les rajouter.
+- `minSdkVersion` 24 -> 36 : plancher impose par Google Play depuis le 31 aout 2026. Le Photo Picker systeme est donc toujours disponible, et aucune permission de galerie n'est requise.
+- `versionCode` 14 -> 15 (le 14 reste bloque cote Play Console).
+
 ## [1.4.0] - 2026-12-20
 
 ### Traduction — version anglaise complete

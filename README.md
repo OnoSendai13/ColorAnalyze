@@ -1,6 +1,6 @@
 # ColorAnalyze
 
-Version actuelle : **1.4.0** · [Changelog](CHANGELOG.md)
+Version actuelle : **1.4.1** · [Changelog](CHANGELOG.md)
 
 Application **Expo (iOS + Android + Web)** d'analyse chromatique a partir d'une image.
 Tout le traitement est realise **100 % cote client** — aucune donnee n'est envoyee a un serveur.
@@ -99,7 +99,7 @@ L'application est prete pour une soumission Google Play et Apple App Store :
 - **Effacement des donnees locales** en un bouton
 - **Onboarding** conforme aux guidelines (valeur ajoutee immediate, pas de mur de texte)
 - `NSPhotoLibraryUsageDescription` configure pour iOS
-- Android : `targetSdk` / `compileSdk` **36** (exigence Google Play du 31 aout 2026)
+- Android : `targetSdk` / `compileSdk` / `minSdk` **36** (exigence Google Play du 31 aout 2026) — aucune permission de galerie requise, le Photo Picker système suffit
 
 ### Build Android
 

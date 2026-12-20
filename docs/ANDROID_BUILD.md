@@ -113,7 +113,7 @@ propres valeurs.
 | Formulaire Data safety | ✅ aucune donnée collectée, aucun SDK tiers, aucune publicité → *No data collected* / *No ads* |
 | Suppression des données | ✅ bouton « Effacer mes données locales » (AsyncStorage + analyses web) |
 | Absence de compte | ✅ aucun compte créé → la suppression de compte n'est pas applicable ; le bouton d'effacement local couvre l'exigence |
-| Permissions minimales | ✅ `READ_MEDIA_IMAGES` / `READ_EXTERNAL_STORAGE` (lecture photos) ; `blockedPermissions` : micro, localisation, contacts, journal d'appels, `AD_ID` |
+| Permissions minimales | ✅ **aucune permission de galerie ni de stockage** : `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ/WRITE_EXTERNAL_STORAGE` et `CAMERA` explicitement bloquées (`blockedPermissions`). `minSdkVersion` est **36** : le Photo Picker système (`PickVisualMedia`) est donc toujours disponible et accorde l'accès à la seule photo choisie **sans aucune permission**. Bloquées aussi : micro, localisation, contacts, journal d'appels, `AD_ID` |
 | Pas de publicité / tracking | ✅ aucun SDK analytics, advertising ou telemetry |
 | Note « Noter l'application » | ✅ bouton dédié (lien Play Store) dans l'onglet « À propos » |
 | Signalement de bug | ✅ bouton dédié, mail pré-rempli avec version + plateforme |

@@ -2,7 +2,7 @@
   "expo": {
     "name": "ColorAnalyze",
     "slug": "ColorAnalyze",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -21,12 +21,14 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "versionCode": 14,
-      "permissions": [
-        "READ_MEDIA_IMAGES",
-        "READ_EXTERNAL_STORAGE"
-      ],
+      "versionCode": 15,
+      "permissions": [],
       "blockedPermissions": [
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
@@ -41,7 +43,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "ColorAnalyze a besoin d acceder a vos photos pour analyser les couleurs. Aucune photo n est envoyee sur un serveur."
+          "photosPermission": "ColorAnalyze a besoin d acceder a vos photos pour analyser les couleurs. Aucune photo n est envoyee sur un serveur.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ],
       [
@@ -51,7 +55,7 @@
             "compileSdkVersion": 36,
             "targetSdkVersion": 36,
             "buildToolsVersion": "36.0.0",
-            "minSdkVersion": 24
+            "minSdkVersion": 36
           }
         }
       ],

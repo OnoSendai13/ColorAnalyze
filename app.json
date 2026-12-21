@@ -2,7 +2,7 @@
   "expo": {
     "name": "ColorAnalyze",
     "slug": "ColorAnalyze",
-    "version": "1.5.0",
+    "version": "1.6.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -21,7 +21,7 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "versionCode": 15,
+      "versionCode": 16,
       "permissions": [],
       "blockedPermissions": [
         "android.permission.READ_MEDIA_IMAGES",
@@ -55,11 +55,14 @@
             "compileSdkVersion": 36,
             "targetSdkVersion": 36,
             "buildToolsVersion": "36.0.0",
-            "minSdkVersion": 36
+            "minSdkVersion": 36,
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
           }
         }
       ],
       "./plugins/withGradleJdk17",
+      "./plugins/withAgpVersion",
       "./plugins/withProguardRules",
       "./plugins/withEdgeToEdgeCompat"
       ],

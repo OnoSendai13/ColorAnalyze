@@ -22,10 +22,48 @@ const path = require('path');
 
 /**
  * Regles minimales pour React Native 0.86 + Hermes + Expo SDK 57.
+ *
  * A retenir : conserver Hermes, le bridge React, les modules Expo, et les
  * methodes exposees au JS par annotation.
+ *
+ * IMPORTANT — les regles natives de React Native (`reactnative.pro`, dans
+ * `node_modules/react-native/ReactAndroid/src/main/java/com/facebook/react/
+ * bridge/reactnative.pro`) ne sont PAS referencees par le build.gradle
+ * genere par Expo : ni `proguardFiles` ni un `proguard` dedie ne les
+ * incluent. Elles contiennent des `-keepnames` indispensables (classes qui
+ * etendent JavaScriptModule / NativeModule / ViewManager) et doivent donc
+ * etre copiees ici, sinon R8 casse l'app au RUNTIME (crash au demarrage ou
+ * module natif introuvable) sans le signaler a la compilation.
+ *
+ * Ces regles sont donc reprises a l'identique depuis reactnative.pro, plus
+ * les keeps specifiques a Expo/Hermes.
  */
 const PROGUARD_RULES = `
+# --- Regles natives de React Native (reactnative.pro) ---
+# Reprises a l'identique : elles ne sont pas branchees par le build.gradle
+# genere par Expo.
+-keepnames class * extends com.facebook.react.bridge.JavaScriptModule { *; }
+-keepnames class * extends com.facebook.react.bridge.CxxModuleWrapper {*; }
+-keepclassmembers class * extends com.facebook.react.bridge.NativeModule {
+    @com.facebook.react.bridge.ReactMethod *;
+    public <init>(...);
+}
+-keepclassmembers class *  { @com.facebook.react.uimanager.annotations.ReactProp <methods>; }
+-keepclassmembers class *  { @com.facebook.react.uimanager.annotations.ReactPropGroup <methods>; }
+-keepnames class * extends com.facebook.react.uimanager.ViewManager
+-keepnames class * extends com.facebook.react.uimanager.ReactShadowNode
+-keep class **$$PropsSetter
+-keep class **$$ReactModuleInfoProvider
+-keep class com.facebook.react.bridge.ReadableType { *; }
+-keepnames class com.facebook.quicklog.QuickPerformanceLogger {
+  void markerAnnotate(int,int,java.lang.String,java.lang.String);
+  void markerTag(int,int,java.lang.String,java.lang.String);
+}
+-keepclassmembers class com.facebook.react.bridge.queue.MessageQueueThread {
+  public boolean isOnThread();
+  public void assertIsOnThread();
+}
+
 # --- Hermes ---
 -keep class com.facebook.hermes.unicode.** { *; }
 -keep class com.facebook.jni.** { *; }
@@ -34,6 +72,8 @@ const PROGUARD_RULES = `
 -keep class com.facebook.react.turbomodule.** { *; }
 -keep class com.facebook.react.bridge.** { *; }
 -keep class com.facebook.react.uimanager.** { *; }
+-keep class com.facebook.react.runtime.** { *; }
+-keep class com.facebook.react.module.annotations.** { *; }
 
 # --- Modules Expo natifs (expo-image-picker, expo-file-system, ...) ---
 -keep class expo.modules.** { *; }

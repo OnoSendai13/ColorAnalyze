@@ -1,6 +1,6 @@
 {
   "name": "coloranalyze",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "main": "index.js",
   "dependencies": {
     "@expo/metro-runtime": "~57.0.16",

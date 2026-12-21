@@ -1,6 +1,6 @@
 # ColorAnalyze
 
-Version actuelle : **1.5.0** · [Changelog](CHANGELOG.md)
+Version actuelle : **1.6.0** · [Changelog](CHANGELOG.md)
 
 Application **Expo (iOS + Android + Web)** d'analyse chromatique a partir d'une image.
 Tout le traitement est realise **100 % cote client** — aucune donnee n'est envoyee a un serveur.
@@ -29,6 +29,7 @@ Interface bilingue **francais / anglais**, avec **theme clair et sombre**.
 - Expo SDK 57 · React Native 0.86 · React 19
 - `expo-image-picker`, `expo-image-manipulator`, `expo-clipboard`
 - `react-native-svg` (roue chromatique) · `@expo/vector-icons` (icones Feather)
+- `react-native-safe-area-context` (insets systeme sous edge-to-edge)
 - `@react-native-async-storage/async-storage` (persistance onboarding)
 - `upng-js` (decodage PNG cote natif pour lire les pixels sans backend)
 - Aucune librairie UI lourde : React Native core + `StyleSheet`, theme maison
@@ -100,6 +101,8 @@ L'application est prete pour une soumission Google Play et Apple App Store :
 - **Onboarding** conforme aux guidelines (valeur ajoutee immediate, pas de mur de texte)
 - `NSPhotoLibraryUsageDescription` configure pour iOS
 - Android : `targetSdk` / `compileSdk` / `minSdk` **36** (exigence Google Play du 31 aout 2026) — aucune permission de galerie requise, le Photo Picker système suffit
+- Android : **R8 activé** sur le build release (obscurcissement + reduction des ressources). Les regles ProGuard sont regenerees a chaque prebuild par `plugins/withProguardRules.js`, y compris celles de React Native. Mesure : DEX **21,17 Mo -> 8,82 Mo (-58 %)**, 37 % des classes renommees.
+- Android : **edge-to-edge** conforme — les attributs `statusBarColor` / `navigationBarColor` (obsoletes depuis Android 15, injectes par Expo SDK 57) sont retires au prebuild par `plugins/withEdgeToEdgeCompat.js`, et l'interface utilise `react-native-safe-area-context` pour respecter les barres systeme.
 
 ### Build Android
 

@@ -1,13 +1,31 @@
 # Changelog
 
-## [Non publié]
+## [1.6.0] - 2026-12-21
+
+> Bundle 16 (versionCode 16). Regroupe les corrections de detection des
+> schemas de couleurs, les trois avertissements Play (DEX, memoire,
+> edge-to-edge), la mise a jour de l'Android Gradle Plugin et la
+> documentation. **A tester sur un appareil reel avant soumission** (R8).
+
+### Android - Android Gradle Plugin 8.12.0 -> 8.13.2
+- Android Studio affichait la notification « upgrade AGP to 8.13.2 » sans pouvoir l'appliquer : la version n'est ecrite nulle part dans le projet. `android/build.gradle` declare `classpath('com.android.tools.build:gradle')` sans version, et elle vient du version catalog du buildscript, alimente par celui du plugin React Native (`agp = "8.12.0"`).
+- Correction appliquee via `buildscript.configurations.classpath.resolutionStrategy.eachDependency`, au seul endroit ou la version est resolue pour ce classpath. Un `pluginManagement.resolutionStrategy` ne fonctionne pas (il ne vise que le DSL `plugins { }`), et surcharger l'alias `agp` du catalog est refuse par Gradle.
+- Rendu durable par `plugins/withAgpVersion.js` : `android/` est genere et non versionne, la modification doit etre reappliquee a chaque prebuild.
+- Compatibilite verifiee : AGP 8.13 exige Gradle >= 8.13 (on a 9.3.1), JDK 17 et supporte l'API level 36.
+
+### Android - obfuscation R8 activee (avertissement Play « optimisation DEX »)
+- Les regles ProGuard etaient ecrites mais **R8 n'etait jamais active** : mesure sur le bundle reel, 0 classe obfusquee sur 17 856, DEX de 21,17 Mo. L'obscurcissement demande par Google n'etait donc pas en place.
+- `app.json` : `enableMinifyInReleaseBuilds: true` + `enableShrinkResourcesInReleaseBuilds: true` via `expo-build-properties`.
+- `plugins/withProguardRules.js` : ajout des **regles natives de React Native** (`reactnative.pro`), qui ne sont referencees par aucun `proguardFiles` du build.gradle genere par Expo. Sans elles, R8 casse l'app au runtime (crash au demarrage) sans le signaler a la compilation.
+- Resultat mesure sur le bundle : 37 % des classes renommees, DEX **21,17 Mo -> 8,82 Mo (-58 %)**, methodes 144 504 -> 77 432. Permissions inchangees, aucune permission sensible.
+- **Reste a faire : tester ce build sur un appareil reel** avant de soumettre le bundle 16.
 
 ### Correction - detection des schemas de couleurs
 - Une photo a dominante orange (fond orange, tenue creme) etait classee « complementaire » alors qu'elle ne contient aucun bleu. Deux defauts dans `lib/colorHarmony.js` :
   - chaque famille de teintes pouvait etre creditee sur PLUSIEURS cibles du schema, et rien n'exigeait que les teintes caracteristiques du schema soient reellement presentes ;
   - le creme (S=53 %) comptait comme une famille de teintes, alors qu'un ivoire a un chroma absolu de 9,8 % — c'est un blanc teinte, pas une couleur franche.
 - Corrections : appariement optimal des cibles aux familles ; schemas « stricts » (complementaire, split, triadique, tetradique, double split) ecartes si une de leurs teintes distinctives est absente ; seuil de significativite a 12 % (un accent de quelques pour cent ne decide plus du schema) ; `isNeutralColor()` base sur le chroma absolu, utilise pour la detection ET la recoloration de la previsualisation.
-- Resultats : photo mode (fond orange, tenue creme) -> **monochromatique**, 1 famille de teintes, 24 % de neutres. Photo du port de Piran au coucher du soleil -> **analogique**, 1 famille, ~22 % de neutres. Stable sur les 6 filtres de redimensionnement image.
+- Resultats : photo mode (fond orange, tenue creme) -> **monochromatique**, 1 famille de teintes, 24 % de neutres. Photo du port de Calvi (Corse) au coucher du soleil -> **analogique**, 1 famille, ~22 % de neutres. Stable sur les 6 filtres de redimensionnement image.
 - Test de reference ajoute : `tests/colorSchemes.test.mjs` (11 cas, `npm test`).
 
 ### Correction - memoire (avertissement Play)

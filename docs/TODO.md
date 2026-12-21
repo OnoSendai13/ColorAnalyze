@@ -36,14 +36,57 @@ retours des testeurs, puis tout regrouper.
 ### Avertissement Play : optimisation DEX (< seuil)
 
 - [x] Diagnostic : `minifyEnabled` a `false` dans le build release
-      (`android.enableMinifyInReleaseBuilds` absent de `gradle.properties`)
+      (`android.enableMinifyInReleaseBuilds` absent de `gradle.properties`).
+      **Mesure sur le bundle reel : 0 classe obfusquee sur 17 856** — les
+      regles ProGuard etaient ecrites mais l'obfuscation n'avait jamais ete
+      branchee. Les regles seules ne suffisent pas : il faut activer R8.
 - [x] Regles ProGuard injectees au prebuild via `plugins/withProguardRules.js`
       (Hermes, RN bridge/turbomodule, modules Expo, callbacks JS)
-- [ ] **Activer R8** dans `app.json` via `expo-build-properties` :
-      `enableProguardInReleaseBuilds: true` + `enableShrinkResourcesInReleaseBuilds: true`
-- [ ] Tester le build R8 **sur un appareil reel** avant de soumettre
-      (R8 casse au runtime, pas a la compilation)
-- [ ] Verifier le pourcentage d'obfuscation dans le rapport Play
+- [x] **R8 ACTIVE** dans `app.json` via `expo-build-properties` :
+      `enableMinifyInReleaseBuilds: true` + `enableShrinkResourcesInReleaseBuilds: true`.
+      Apres prebuild, `gradle.properties` contient bien les deux proprietes.
+- [x] **Regles natives de React Native ajoutees.** `reactnative.pro`
+      (`node_modules/react-native/ReactAndroid/.../bridge/reactnative.pro`)
+      n'est reference par AUCUN `proguardFiles` du build.gradle genere par
+      Expo : ses `-keepnames` (JavaScriptModule, NativeModule, ViewManager,
+      ReactShadowNode) sont donc absents. Sans eux, R8 casse l'app au
+      RUNTIME (crash au demarrage) sans le signaler a la compilation. Elles
+      sont desormais reprises dans `plugins/withProguardRules.js`.
+- [x] **Mesure sur le bundle R8** : 37 % des classes renommees, DEX
+      **21,17 Mo -> 8,82 Mo (-58 %)**, methodes 144 504 -> 77 432, AAB
+      56,7 -> 55,1 Mo. Mapping complet (27,8 Mo, 300 197 lignes) produit
+      dans `android/app/build/outputs/mapping/release/mapping.txt`.
+- [x] Bundle final verifie : `versionName "1.6.0"` et `versionCode` 16 lus
+      dans le proto du manifeste du bundle, R8 actif sur ce meme bundle.
+- [x] **AGP 8.12.0 -> 8.13.2.** Android Studio affiche la notification
+      « upgrade AGP » mais son interface ne peut pas l'appliquer : la version
+      n'est ecrite nulle part dans le projet. `android/build.gradle` declare
+      `classpath('com.android.tools.build:gradle')` SANS version, et elle
+      vient du version catalog du buildscript, alimente par celui du plugin
+      React Native (`@react-native/gradle-plugin/gradle/libs.versions.toml`,
+      `agp = "8.12.0"`).
+      Corrections tentees et leur resultat :
+      - `pluginManagement.resolutionStrategy.eachPlugin` : **sans effet** —
+        ne s'applique qu'aux plugins du DSL `plugins { }`, pas a un
+        `buildscript { classpath }` ;
+      - `useExpoVersionCatalog { version("agp", ...) }` : **sans effet** —
+        Gradle refuse de redefinir un alias deja present dans le catalog ;
+      - `buildscript.configurations.classpath.resolutionStrategy.eachDependency`
+        : **c'est le bon niveau** — verifie par `buildEnvironment`, qui affiche
+        `com.android.tools.build:gradle:8.12.0 -> 8.13.2`.
+      Rendu durable par `plugins/withAgpVersion.js` (`android/` est genere
+      et non versionne : une edition directe serait perdue au prebuild).
+      Compatibilite : AGP 8.13 exige Gradle >= 8.13 (on a 9.3.1), JDK 17,
+      API level 36.
+- [x] Point d'entree preserves : `MainActivity` et `MainApplication` non
+      renommees, Hermes intact, 703 classes `expo.modules` lisibles.
+- [x] Permissions du bundle R8 inchangees : `DUMP`, `INTERNET`,
+      `SYSTEM_ALERT_WINDOW`, `VIBRATE` — aucune permission sensible.
+- [ ] **Tester le build R8 sur un appareil reel** avant de soumettre
+      (R8 casse au runtime, pas a la compilation). Aucun appareil connecte
+      au moment de la correction : c'est le SEUL point restant, et il est
+      bloquant pour le bundle 16.
+- [ ] Verifier le pourcentage d'obfuscation dans le rapport Play.
 
 ### Avertissement Play : utilisation de memoire
 
@@ -57,7 +100,7 @@ Diagnostic reel (les premieres hypotheses etaient fausses) :
       150 Ko) — le k-means n'est donc PAS le poste de memoire. De plus, le
       sous-echantillonnage rendait le resultat **instable** : sur la photo
       mode, `sampleStep: 2` faisait basculer le schema de « analogique » a
-      « monochromatique », et sur Piran les teintes changeaient (H19/H28/H47
+      « monochromatique », et sur Calvi les teintes changeaient (H19/H28/H47
       -> H47/H27/H6). Un levier qui change la reponse de l'app ne vaut pas
       le gain. **Reste a faire : `sampleStep` si l'analyse-image grossit
       un jour.**

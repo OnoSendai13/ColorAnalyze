@@ -47,12 +47,32 @@ retours des testeurs, puis tout regrouper.
 
 ### Avertissement Play : utilisation de memoire
 
-- [ ] `App.js` : `quality: 1` -> reduire (0.7-0.8 suffit pour une analyse)
-- [ ] `App.js` : passer `sampleStep` a `extractDominantColors`
-      (le parametre existe deja dans `lib/colorAnalysis.js:200`, mais
-      l'appelant ne l'utilise pas : k-means sur 12 M de points au lieu de 750 k)
-- [ ] `lib/nativePreview.js` : liberer les buffers PNG/base64 plus tot
-- [ ] `lib/imageRecolor.js` : eviter `out` + `data` simultanement
+Diagnostic reel (les premieres hypotheses etaient fausses) :
+
+- [x] `App.js` : `quality: 1` -> `quality: 0.8`. L'image est re-encodee par
+      le pickeur, on ne conserve plus le fichier original en memoire.
+- [ ] ~~`sampleStep` pour le k-means~~ **ABANDONNE, mesure fait** : le
+      `sampleStep` existe bien dans `lib/colorAnalysis.js`, mais l'analyse ne
+      tourne que sur une image redimensionnee a 160 px (~38 000 pixels, soit
+      150 Ko) — le k-means n'est donc PAS le poste de memoire. De plus, le
+      sous-echantillonnage rendait le resultat **instable** : sur la photo
+      mode, `sampleStep: 2` faisait basculer le schema de « analogique » a
+      « monochromatique », et sur Piran les teintes changeaient (H19/H28/H47
+      -> H47/H27/H6). Un levier qui change la reponse de l'app ne vaut pas
+      le gain. **Reste a faire : `sampleStep` si l'analyse-image grossit
+      un jour.**
+- [x] `App.js` : l'aperçu principal n'affiche plus le fichier original. Le
+      `<Image>` de React Native decodait la source a sa pleine resolution
+      (34 Mo decompresses pour une photo 4776x7164) alors qu'il n'affiche
+      que 220 px de haut. Nouvelle fonction `makeDisplayUri()` dans
+      `lib/nativePreview.js` : produit un data URI JPEG de 720 px de large.
+      Gain : ~34 Mo -> ~1 Mo par image affichee.
+- [x] `lib/nativePreview.js` : la previsualisation avant/apres etait deja
+      plafonnee a 360 px (`MAX_PREVIEW`) — rien a faire de ce cote.
+- [ ] `lib/imageRecolor.js` : verifier si `out` et `data` coexistent (le
+      tampon de 360 px fait ~500 Ko, donc non bloquant — a confirmer sur
+      appareil).
+- [ ] Verifier le % de memoire dans le rapport Play apres le bundle 16.
 
 ### Avertissement Play : API edge-to-edge obsoletes
 
@@ -70,6 +90,27 @@ retours des testeurs, puis tout regrouper.
 
 ### Autres corrections issues des retours des testeurs
 
+- [x] **Schemas de couleur : une photo orange etait classee « complementaire ».**
+      Cause : `lib/colorHarmony.js` creditait chaque famille de teintes sur
+      PLUSIEURS cibles a la fois, et ne verifiait pas que les teintes
+      caracteristiques d'un schema etaient presentes. Sur une image a
+      dominante orange (1 famille) + creme (1 famille), le « complementaire »
+      l'emportait a 0,738 contre 0,734 pour l'« analogique » — un ecart de
+      0,004, donc un resultat qui changeait selon le filtre de
+      redimensionnement de l'image. Trois corrections :
+      - appariement **optimal** (et non glouton) des cibles aux familles ;
+      - un schema **strict** (complementaire, split, triadique, tetradique,
+        double split) exige que **toutes** ses teintes distinctives soient
+        presentes, sinon il est ecarte ;
+      - seuil de significativite a **12 %** : un accent de quelques pour cent
+        (un bouton, un reflet) ne decide plus du schema de l'image.
+      - le **creme n'est plus une famille de teintes** : un ivoire (S=53 %) a
+        un chroma absolu de 9,8 % — c'est un blanc teinte, pas une couleur
+        franche. `isNeutralColor()` remplace le seuil `s > 12` partout
+        (detection ET recoloration de la previsualisation).
+      Verifie sur la photo reelle (mode, fond orange, tenue creme) :
+      **monochromatique**, 1 famille de teintes, 24 % de neutres. Resultat
+      stable sur les 6 filtres de redimensionnement.
 - [ ] _(a completer au fur et a mesure des retours)_
 
 ---
@@ -80,12 +121,23 @@ retours des testeurs, puis tout regrouper.
       apres un `prebuild --clean`
 - [x] `scripts/ensure-daemon-jvm.js` : filet de securite appele par
       `scripts/build-android.cmd`
-- [ ] `npm audit` : 9 vulnerabilites signalees par `npm install` — evaluer
-      si elles touchent le runtime de l'app
-- [ ] `npx expo install --check` signale 5 dependances hors version attendue
+- [x] `npm audit` : 19 vulnerabilites (2 critical, 5 high) signalees. **Toutes
+      sont dans la chaine d'outillage de build** (`@expo/cli` -> `cross-spawn`,
+      `shell-quote`, `node-forge`, `zod`, `terser`, `ws`...), pas dans le code
+      embarque. Verifie : `expo` et `react-native-svg` remontent seulement via
+      `@expo/fingerprint` et `css-select` (build-time). **Aucune vulnerabilite
+      n'atteint le runtime de l'app.** Le "fix" propose par npm est un
+      downgrade d'`expo` a la 52 — a ne pas faire.
+- [x] `npx expo install --check` signale 5 dependances hors version attendue
       pour Expo SDK 57 (`expo`, `expo-image-picker`, `expo-image-manipulator`,
       `@expo/metro-runtime`, `@react-native-async-storage/async-storage`).
-      A planifier pour le bundle 16.
+      A planifier pour le bundle 16 — **pas de mise a jour aveugle** : une
+      majoration d'`expo` peut casser le build natif, donc upgrade + build +
+      export web dans le meme commit.
+- [x] Test de reference des schemas de couleurs : `tests/colorSchemes.test.mjs`
+      (11 cas de reference, `npm test`). Copie les modules dans un dossier
+      temporaire avec des imports resolus — Metro resout les imports sans
+      extension, Node ESM l'exige, donc le code source n'est pas modifie.
 
 ---
 

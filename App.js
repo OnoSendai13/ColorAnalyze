@@ -28,6 +28,7 @@ import { Feather } from '@expo/vector-icons';
 // react-native-svg used by child components; MarchingBorder uses raw HTML svg
 
 import { getPixelData } from './lib/imagePixels';
+import { makeDisplayUri } from './lib/nativePreview';
 import { extractDominantColors } from './lib/colorAnalysis';
 import { detectScheme } from './lib/colorHarmony';
 import { deleteColorAt, mergeColorsAt, renormalize } from './lib/paletteEdit';
@@ -292,6 +293,9 @@ function MainScreen({ onShowLegal }) {
   const styles = useMemo(() => makeStyles(theme), [theme]);
 
   const [imageUri, setImageUri] = useState(null);
+  // Version redimensionnee pour l'affichage (evite de decoder l'original
+  // plein format en memoire). Null = on affiche l'original.
+  const [displayUri, setDisplayUri] = useState(null);
   const [colors, setColors] = useState([]);
   const [originalColors, setOriginalColors] = useState([]);
   const [pixelData, setPixelData] = useState(null);
@@ -320,6 +324,11 @@ function MainScreen({ onShowLegal }) {
     setLoading(true);
     setError(null);
     try {
+      // Version d'affichage redimensionnee : decodee en arriere-plan, l'UI
+      // affiche l'original en attendant (puis la version legere).
+      makeDisplayUri(uri).then((u) => {
+        if (u) setDisplayUri(u);
+      });
       const pd = await getPixelData(uri);
       const extracted = extractDominantColors(pd.data, { minColors: 5, maxColors: 10 });
       if (!extracted.length) {
@@ -466,11 +475,16 @@ function MainScreen({ onShowLegal }) {
       }
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        quality: 1,
+        // quality < 1 : l'image est re-encodee par le pickeur, ce qui evite
+        // de garder en memoire le fichier original plein format (34 Mo sur une
+        // photo de smartphone). Une analyse de couleurs n'a besoin que de
+        // quelques centaines de pixels de large.
+        quality: 0.8,
       });
       if (!result.canceled && result.assets && result.assets.length) {
         const uri = result.assets[0].uri;
         setImageUri(uri);
+        setDisplayUri(null);
         await analyze(uri);
       }
     } catch (e) {
@@ -487,6 +501,7 @@ function MainScreen({ onShowLegal }) {
       }
       const uri = URL.createObjectURL(file);
       setImageUri(uri);
+      setDisplayUri(null);
       analyze(uri);
     },
     [analyze, t]
@@ -623,7 +638,14 @@ function MainScreen({ onShowLegal }) {
         {/* Image preview */}
         {imageUri ? (
           <View style={styles.previewFrame}>
-            <Image source={{ uri: imageUri }} style={styles.preview} resizeMode="contain" />
+            {/* displayUri = version redimensionnee (720 px) : evite a Fresco
+                de decoder le fichier original plein format en memoire.
+                Si elle n'est pas encore prete, on affiche l'original. */}
+            <Image
+              source={{ uri: displayUri || imageUri }}
+              style={styles.preview}
+              resizeMode="contain"
+            />
           </View>
         ) : null}
 

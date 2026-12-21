@@ -37,7 +37,8 @@
     "android:clean": "cd android && gradlew.bat clean",
     "android:uninstall": "cd android && gradlew.bat uninstallAll",
     "eas:build:android": "eas build --platform android --profile production",
-    "eas:submit:android": "eas submit --platform android --profile production"
+    "eas:submit:android": "eas submit --platform android --profile production",
+    "test": "node tests/colorSchemes.test.mjs"
   },
   "private": true
 }

@@ -2,6 +2,18 @@
 
 ## [Non publié]
 
+### Correction - detection des schemas de couleurs
+- Une photo a dominante orange (fond orange, tenue creme) etait classee « complementaire » alors qu'elle ne contient aucun bleu. Deux defauts dans `lib/colorHarmony.js` :
+  - chaque famille de teintes pouvait etre creditee sur PLUSIEURS cibles du schema, et rien n'exigeait que les teintes caracteristiques du schema soient reellement presentes ;
+  - le creme (S=53 %) comptait comme une famille de teintes, alors qu'un ivoire a un chroma absolu de 9,8 % — c'est un blanc teinte, pas une couleur franche.
+- Corrections : appariement optimal des cibles aux familles ; schemas « stricts » (complementaire, split, triadique, tetradique, double split) ecartes si une de leurs teintes distinctives est absente ; seuil de significativite a 12 % (un accent de quelques pour cent ne decide plus du schema) ; `isNeutralColor()` base sur le chroma absolu, utilise pour la detection ET la recoloration de la previsualisation.
+- Resultats : photo mode (fond orange, tenue creme) -> **monochromatique**, 1 famille de teintes, 24 % de neutres. Photo du port de Piran au coucher du soleil -> **analogique**, 1 famille, ~22 % de neutres. Stable sur les 6 filtres de redimensionnement image.
+- Test de reference ajoute : `tests/colorSchemes.test.mjs` (11 cas, `npm test`).
+
+### Correction - memoire (avertissement Play)
+- L'apercu principal n'affiche plus le fichier original : le `<Image>` de React Native decodait la source a sa pleine resolution (~34 Mo decompresses pour une photo 4776x7164) alors qu'il n'affiche que 220 px de haut. Nouvelle fonction `makeDisplayUri()` dans `lib/nativePreview.js` : data URI JPEG de 720 px de large, soit ~1 Mo.
+- Import d'image : `quality: 1` -> `quality: 0.8` (le pickeur re-encode, on ne conserve plus l'original en memoire).
+
 ### Android - edge-to-edge (API obsoletes)
 - Suppression de `android:statusBarColor` et `android:navigationBarColor` de `styles.xml`. Ces attributs sont **obsoletes depuis Android 15** et c'est Expo SDK 57 lui-meme qui les ajoutait, via son plugin par defaut `AndroidConfig.SystemBars.withSystemBars`. Correction par `plugins/withEdgeToEdgeCompat.js`.
 - `SafeAreaView` remplace par celui de `react-native-safe-area-context`, avec `SafeAreaProvider` a la racine. Le `SafeAreaView` de react-native ignore les barres systeme sous edge-to-edge : l'interface debordait sous la barre de notifications.

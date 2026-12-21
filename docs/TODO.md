@@ -26,6 +26,28 @@ Legende :
 > Le bundle 15 (1.5.0) est **deja publie** en test ferme et valide par Play
 > (« Publiee », revue de 25 min le 20/12/2026). Ne pas le reuploader.
 
+> **Bundle 16 (1.6.0) UPLOADE le 21/12/2026** dans la release fermee en
+> creation. Verification par la Play Console : obscurcissement **73 %**,
+> minification **73 %**, R8 **mode complet**, reduction des ressources
+> **optimisee**, DEX non compresse **9,26 Mo**, pages memoire **compatibles
+> 16 Ko**, API cible **36**. Les **5 autorisations** sont toutes benignes
+> (INTERNET, SYSTEM_ALERT_WINDOW, VIBRATE, CHECK_LICENSE,
+> DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION) — aucune permission photo,
+> camera, micro, localisation ni AD_ID : le formulaire « Photos et videos »
+> ne se declenche pas.
+>
+> **Reste a faire pour le bundle 16 :**
+> - [ ] Remplir les **notes de version EN** (champ `<en-US>` de la release
+>       fermee, actuellement vide — c'est ce que les testeurs lisent).
+> - [ ] Publier la release fermee (bouton " Publier" de la release).
+> - [ ] **Tester sur un appareil reel** : R8 casse au runtime, pas a la
+>       compilation. C'est le SEUL point bloquant restant du bundle 16.
+> - [ ] Verifier l'edge-to-edge (debordement sous la barre de notifications)
+>       sur un appareil reel — corrige dans le code (`SafeAreaProvider`),
+>       jamais verifie en conditions reelles.
+>
+> **Prochain bundle : 17 / 1.7.0.** Le `versionCode` 16 est brule a l'upload.
+
 ---
 
 ## Correctifs a grouper dans le bundle 16
